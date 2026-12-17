@@ -16,3 +16,9 @@ data/*.parquet
 feature_repo/data/
 reports/*.html
 *.egg-info/
+.env
+.uv.log
+infra/aws/.terraform/
+infra/aws/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
