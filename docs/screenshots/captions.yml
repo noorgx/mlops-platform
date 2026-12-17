@@ -1,0 +1,6 @@
+01-mlflow-registry-champion.png: "MLflow registry: v2 holds the champion alias; v3 (drift retrain) was registered but not promoted"
+02-mlflow-champion-vs-retrain.png: "Champion vs drift retrain: 8,000 vs 12,000 rows, accuracy 0.762 vs 0.688, F1 0.404 vs 0.264, so the gate kept v2"
+03-evidently-drift-report.png: "Evidently report on the drifted batch: Wasserstein flags 5 of 6 columns; the retrain gate uses PSI (3 of 6 over 0.2)"
+04-mlflow-lora-run.png: "LoRA fine-tune run: 0.901 accuracy, 888,580 trainable params (1.31%), 107.5 s on one GPU"
+05-mlflow-finetune-vs-prompting.png: "Same 400 examples: fine-tune 0.9075 at 5.6 ms vs zero-shot prompting 0.2625 at 79.4 ms"
+06-bentoml-predict.png: "BentoML /predict: customer c1_5 scored 0.5145 by champion v2 from Feast online features"
