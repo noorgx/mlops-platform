@@ -1,0 +1,19 @@
+# Training / fine-tuning job on the GPU node pool (scaled from zero). Tolerates the GPU taint and requests
+# a GPU; the drift monitor or a schedule creates one of these when retraining is needed.
+apiVersion: batch/v1
+kind: Job
+metadata: { generateName: lora-finetune-, namespace: mlops }
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector: { workload: gpu }
+      tolerations: [{ key: nvidia.com/gpu, operator: Exists, effect: NoSchedule }]
+      containers:
+        - name: finetune
+          image: ${REGISTRY}/mlops/finetune:latest
+          command: ["python", "finetune/train_lora.py"]
+          env: [{ name: MLFLOW_TRACKING_URI, value: "http://mlflow:5000" }]
+          resources:
+            limits: { nvidia.com/gpu: "1", memory: "16Gi" }

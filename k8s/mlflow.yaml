@@ -1,0 +1,32 @@
+# MLflow tracking server + registry. Backed by RDS (Terraform) and S3 for artifacts in the cloud.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: mlflow, namespace: mlops }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: mlflow } }
+  template:
+    metadata: { labels: { app: mlflow } }
+    spec:
+      containers:
+        - name: mlflow
+          image: ${REGISTRY}/mlops/mlflow:latest
+          args:
+            - mlflow
+            - server
+            - --host=0.0.0.0
+            - --port=5000
+            - --backend-store-uri=$(BACKEND_URI)
+            - --artifacts-destination=$(ARTIFACT_ROOT)
+            - --serve-artifacts
+          env:
+            - { name: BACKEND_URI, valueFrom: { secretKeyRef: { name: mlflow, key: backend-uri } } }
+            - { name: ARTIFACT_ROOT, value: "s3://REPLACE-mlflow-bucket/" }
+          ports: [{ containerPort: 5000 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mlflow, namespace: mlops }
+spec:
+  selector: { app: mlflow }
+  ports: [{ port: 5000, targetPort: 5000 }]

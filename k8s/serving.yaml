@@ -1,0 +1,39 @@
+# Churn scorer: the BentoML service, autoscaled on CPU. Reads the champion model from MLflow and online
+# features from Feast. The HPA is the "autoscaled serving" the platform promises.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: churn-scorer, namespace: mlops }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: churn-scorer } }
+  template:
+    metadata: { labels: { app: churn-scorer } }
+    spec:
+      containers:
+        - name: scorer
+          image: ${REGISTRY}/mlops/serving:latest
+          ports: [{ containerPort: 3000 }]
+          env:
+            - { name: MLFLOW_TRACKING_URI, value: "http://mlflow:5000" }
+          resources:
+            requests: { cpu: "500m", memory: "512Mi" }
+            limits: { cpu: "1", memory: "1Gi" }
+          readinessProbe: { httpGet: { path: /health, port: 3000 }, initialDelaySeconds: 10 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: churn-scorer, namespace: mlops }
+spec:
+  selector: { app: churn-scorer }
+  ports: [{ port: 80, targetPort: 3000 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: churn-scorer, namespace: mlops }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: churn-scorer }
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 65 } }
