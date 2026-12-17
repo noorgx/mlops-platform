@@ -1,0 +1,8 @@
+{
+  "accuracy": 0.901,
+  "f1_macro": 0.901,
+  "train_seconds": 107.5,
+  "latency_ms_per_example": 4.71,
+  "trainable_params": 888580,
+  "trainable_pct": 1.31
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "approach": "LoRA fine-tune (DistilBERT)",
+    "accuracy": 0.9075,
+    "latency_ms": 5.6,
+    "cost_note": "self-hosted; ~66M base, 1.2M trained params"
+  },
+  {
+    "approach": "Zero-shot prompting (Qwen2.5-0.5B-Instruct)",
+    "accuracy": 0.2625,
+    "latency_ms": 79.4,
+    "cost_note": "~47486 input tokens; $0.0237 at $0.5/1M (hosted)"
+  }
+]
